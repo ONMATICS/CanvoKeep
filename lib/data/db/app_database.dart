@@ -40,6 +40,7 @@ class AppDatabase extends _$AppDatabase {
           for (final statement in _ftsStatements) {
             await customStatement(statement);
           }
+
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -47,9 +48,10 @@ class AppDatabase extends _$AppDatabase {
       );
 }
 
-QueryExecutor openAppDatabase(Directory supportDir) {
+QueryExecutor openAppDatabase(String supportPath) {
   return NativeDatabase.createInBackground(
-    File(p.join(supportDir.path, 'archive.sqlite')),
+    File(p.join(supportPath, 'archive.sqlite')),
     setup: (db) => db.execute('PRAGMA journal_mode = WAL'),
   );
 }
+

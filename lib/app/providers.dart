@@ -12,7 +12,7 @@ final privateStorageProvider = Provider<PrivateStorage>(
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final storage = ref.watch(privateStorageProvider);
-  final database = AppDatabase(openAppDatabase(storage.root));
+  final database = AppDatabase(openAppDatabase(storage.root.path));
   ref.onDispose(database.close);
   return database;
 });
