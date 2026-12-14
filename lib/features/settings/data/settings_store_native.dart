@@ -1,10 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-abstract class SettingsStore {
-  Future<Map<String, Object?>> read();
-  Future<void> write(Map<String, Object?> data);
-}
+import 'settings_store_contract.dart';
 
 class FileSettingsStore implements SettingsStore {
   FileSettingsStore(this.file);

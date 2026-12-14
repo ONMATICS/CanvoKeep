@@ -7,7 +7,9 @@ import '../data/storage/private_storage.dart';
 import '../features/import/application/import_service.dart';
 
 final privateStorageProvider = Provider<PrivateStorage>(
-  (ref) => throw UnimplementedError('privateStorageProvider must be overridden in main()'),
+  (ref) => throw UnimplementedError(
+    'privateStorageProvider must be overridden in main()',
+  ),
 );
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {

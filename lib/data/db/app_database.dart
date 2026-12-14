@@ -1,10 +1,7 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path/path.dart' as p;
 
 import 'tables.dart';
+export 'app_database_executor.dart';
 
 part 'app_database.g.dart';
 
@@ -25,7 +22,13 @@ const _ftsStatements = [
 ];
 
 @DriftDatabase(
-  tables: [Conversations, Messages, MediaAttachments, ReadingPositions, Bookmarks],
+  tables: [
+    Conversations,
+    Messages,
+    MediaAttachments,
+    ReadingPositions,
+    Bookmarks,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -35,23 +38,14 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          for (final statement in _ftsStatements) {
-            await customStatement(statement);
-          }
-
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
-}
-
-QueryExecutor openAppDatabase(String supportPath) {
-  return NativeDatabase.createInBackground(
-    File(p.join(supportPath, 'archive.sqlite')),
-    setup: (db) => db.execute('PRAGMA journal_mode = WAL'),
+    onCreate: (m) async {
+      await m.createAll();
+      for (final statement in _ftsStatements) {
+        await customStatement(statement);
+      }
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
   );
 }
-

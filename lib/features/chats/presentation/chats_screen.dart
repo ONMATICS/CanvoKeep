@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../import/application/import_controller.dart';
+import '../../import/application/import_capabilities.dart';
 import '../../import/application/import_state.dart';
 import '../../import/presentation/import_status_card.dart';
 import '../application/chats_providers.dart';
@@ -112,11 +113,13 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
           ],
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Import chat',
-        onPressed: running ? null : _startImport,
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: importSupported
+          ? FloatingActionButton(
+              tooltip: 'Import chat',
+              onPressed: running ? null : _startImport,
+              child: const Icon(Icons.add),
+            )
+          : null,
       body: Column(
         children: [
           AnimatedSize(
@@ -144,7 +147,10 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
               data: (items) {
                 if (items.isEmpty) {
                   return query.isEmpty
-                      ? EmptyChatsView(onImport: running ? null : _startImport)
+                      ? EmptyChatsView(
+                          onImport: running ? null : _startImport,
+                          importSupported: importSupported,
+                        )
                       : NoSearchResultsView(query: query);
                 }
                 return ListView.separated(
