@@ -7,6 +7,7 @@ import '../../../data/db/enums.dart';
 import '../domain/chat_parser.dart';
 import '../domain/import_models.dart';
 import 'archive_extractor.dart';
+import 'import_row_mapper.dart';
 
 sealed class WorkerEvent {
   const WorkerEvent();
@@ -72,7 +73,6 @@ class WorkerArgs {
 }
 
 const _maxInFlightBatches = 3;
-const _deletedBodies = {'you deleted this message', 'this message was deleted'};
 const importWorkerCancelSignal = 'cancelled';
 
 Future<void> importWorkerMain(WorkerArgs args) async {
@@ -153,7 +153,15 @@ Future<void> importWorkerMain(WorkerArgs args) async {
     final lines = _lines(chatFile, onBytes: (n) => bytesRead += n);
     await for (final message in parser.parseStream(lines)) {
       throwIfCancelled();
-      final row = _toRow(message, extracted.media);
+      final row = importRowFromParsed(message, (name) {
+        final media = extracted.media[name.toLowerCase()];
+        return media == null
+            ? null
+            : ImportMediaReference(
+                relativePath: media.relativePath,
+                sizeBytes: media.sizeBytes,
+              );
+      });
       final media = row.media;
       if (media != null) {
         mediaCount++;
@@ -228,44 +236,4 @@ Stream<String> _lines(File file, {void Function(int bytes)? onBytes}) {
   return raw
       .transform(const Utf8Decoder(allowMalformed: true))
       .transform(const LineSplitter());
-}
-
-ImportRow _toRow(ParsedMessage m, Map<String, ExtractedMedia> files) {
-  var kind = MessageKind.text;
-  ImportMedia? media;
-
-  if (m.isSystem) {
-    kind = MessageKind.system;
-  } else if (m.attachmentName != null) {
-    final name = m.attachmentName!;
-    final found = files[name.toLowerCase()];
-    kind = MessageKind.media;
-    media = ImportMedia(
-      originalFilename: name,
-      kind: MediaKind.fromFilename(name),
-      availability: found != null
-          ? Availability.available
-          : Availability.missing,
-      relativePath: found?.relativePath,
-      sizeBytes: found?.sizeBytes,
-    );
-  } else if (m.mediaOmitted) {
-    kind = MessageKind.media;
-    media = const ImportMedia(
-      originalFilename: '',
-      kind: MediaKind.other,
-      availability: Availability.omitted,
-    );
-  } else if (_deletedBodies.contains(m.body.trim().toLowerCase())) {
-    kind = MessageKind.deleted;
-  }
-
-  return ImportRow(
-    seq: m.seq,
-    sentAt: m.sentAt,
-    kind: kind,
-    body: m.body,
-    sender: m.sender,
-    media: media,
-  );
 }

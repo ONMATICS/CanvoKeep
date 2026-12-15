@@ -45,6 +45,18 @@ class ImportService {
     await _storage.sweepOrphans(await _repo.completeIds());
   }
 
+  Future<ImportResult> importBytes(
+    List<int> zipBytes, {
+    required String originalName,
+    void Function(ImportProgress progress)? onProgress,
+    CancelToken? cancel,
+  }) async {
+    throw const ImportException(
+      ImportErrorCode.unknown,
+      'Byte-based ZIP import is not available on this platform.',
+    );
+  }
+
   Future<ImportResult> import(
     String zipPath, {
     void Function(ImportProgress progress)? onProgress,

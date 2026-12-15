@@ -8,9 +8,22 @@ import '../features/conversation/presentation/conversation_screen.dart';
 import '../features/info/presentation/conversation_info_screen.dart';
 import '../features/search/presentation/search_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import 'web_initial_location.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final initialLocation = webInitialLocation ?? '/';
+  var initialRedirect = initialLocation == '/' ? null : initialLocation;
   final router = GoRouter(
+    initialLocation: initialLocation,
+    overridePlatformDefaultLocation: true,
+    redirect: (context, state) {
+      final redirect = initialRedirect;
+      initialRedirect = null;
+      if (redirect != null && state.uri.path == '/') {
+        return redirect;
+      }
+      return null;
+    },
     routes: [
       GoRoute(path: '/', builder: (context, state) => const ChatsScreen()),
       GoRoute(

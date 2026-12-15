@@ -1,1 +1,1 @@
-const importSupported = false;
+const importSupported = true;
