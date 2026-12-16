@@ -59,10 +59,22 @@ class ImportService {
       await _discard(existing.id);
     }
 
-    final id = await _repo.createImporting(
-      originalName: originalName,
-      fingerprint: fingerprint,
-    );
+    final int id;
+    try {
+      id = await _repo.createImporting(
+        originalName: originalName,
+        fingerprint: fingerprint,
+      );
+    } catch (error) {
+      if (_isStorageQuotaError(error)) {
+        throw const ImportException(
+          ImportErrorCode.storage,
+          'Browser storage is full. Free space on this device and try again. '
+          'Previously imported chats have not been removed.',
+        );
+      }
+      rethrow;
+    }
 
     try {
       onProgress?.call(const ImportProgress(ImportPhase.extracting, 0));
@@ -151,8 +163,15 @@ class ImportService {
     } on ImportException {
       await _discard(id);
       rethrow;
-    } catch (_) {
+    } catch (error) {
       await _discard(id);
+      if (_isStorageQuotaError(error)) {
+        throw const ImportException(
+          ImportErrorCode.storage,
+          'Browser storage is full. Free space on this device and try again. '
+          'Previously imported chats have not been removed.',
+        );
+      }
       throw const ImportException(
         ImportErrorCode.unknown,
         'The import failed unexpectedly.',
@@ -177,7 +196,14 @@ class ImportService {
       final relativePath = 'chats/$conversationId/media/$storedName';
       try {
         await _storage.write(relativePath, entry.value.bytes);
-      } catch (_) {
+      } catch (error) {
+        if (_isStorageQuotaError(error)) {
+          throw const ImportException(
+            ImportErrorCode.storage,
+            'Browser storage is full. Free space on this device and try again. '
+            'Previously imported chats have not been removed.',
+          );
+        }
         throw const ImportException(
           ImportErrorCode.storage,
           'Could not save attachment data in browser storage.',
@@ -206,5 +232,13 @@ class ImportService {
         'Import cancelled.',
       );
     }
+  }
+
+  bool _isStorageQuotaError(Object error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('quotaexceedederror') ||
+        message.contains('ns_error_dom_quota_reached') ||
+        message.contains('database or disk is full') ||
+        message.contains('sqlite_full');
   }
 }

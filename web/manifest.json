@@ -1,7 +1,8 @@
 {
     "name": "Canvokeep",
     "short_name": "Canvokeep",
-    "start_url": ".",
+    "start_url": "./",
+    "scope": "./",
     "display": "standalone",
     "background_color": "#102530",
     "theme_color": "#102530",

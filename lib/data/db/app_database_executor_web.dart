@@ -8,6 +8,12 @@ QueryExecutor openAppDatabase(String supportPath) {
       sqlite3Uri: Uri.parse('sqlite3.wasm'),
       driftWorkerUri: Uri.parse('drift_worker.js'),
     );
+    if (result.chosenImplementation == WasmStorageImplementation.inMemory) {
+      throw StateError(
+        'Canvokeep needs persistent browser storage. Enable IndexedDB or '
+        'another supported storage option, then reload the app.',
+      );
+    }
     return result.resolvedExecutor;
   });
 }
