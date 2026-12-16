@@ -191,7 +191,7 @@ class _ImageAttachmentViewState extends ConsumerState<ImageAttachmentView> {
                   result.file!,
                   width: mediaTileWidth,
                   height: mediaPreviewHeight,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                   cacheWidth: 480,
                   gaplessPlayback: true,
                   errorBuilder: (context, error, stack) => const MediaInfoTile(
