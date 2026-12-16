@@ -18,6 +18,30 @@ function appUrl(path) {
   return new URL(path, self.registration.scope).href;
 }
 
+function isWithinAppScope(path) {
+  try {
+    const segments = path.split('/');
+    if (segments.some((segment) => {
+      const decoded = decodeURIComponent(segment);
+      return decoded === '.' ||
+        decoded === '..' ||
+        decoded.includes('/') ||
+        decoded.includes('\\');
+    })) {
+      return false;
+    }
+
+    const scope = new URL(self.registration.scope);
+    const url = new URL(path, scope);
+    return url.origin === scope.origin &&
+      url.pathname.startsWith(scope.pathname) &&
+      !url.search &&
+      !url.hash;
+  } catch {
+    return false;
+  }
+}
+
 function isUnnecessaryAsset(path) {
   return /\.(?:map|symbols)$/i.test(path) ||
     /(?:^|\/)NOTICES(?:\.|$)/i.test(path) ||
@@ -46,7 +70,9 @@ function manifestPaths(manifest) {
     path !== 'precache_manifest.json' &&
     path !== 'service-worker.js' &&
     !/^(?:[a-z]+:)?\/\//i.test(path) &&
-    !path.startsWith('/')
+    !path.startsWith('/') &&
+    !path.includes('\\') &&
+    isWithinAppScope(path)
   );
 }
 

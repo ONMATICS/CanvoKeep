@@ -6,8 +6,11 @@ import '../app/app.dart';
 import '../app/web_initial_location.dart';
 
 Future<void> main() async {
-  webInitialLocation =
-      web.window.location.pathname + web.window.location.search;
+  final appPath = appRoutePath(
+    Uri.parse(web.document.baseURI).path,
+    web.window.location.pathname,
+  );
+  webInitialLocation = appPath + web.window.location.search;
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
   PaintingBinding.instance.imageCache

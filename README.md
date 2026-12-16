@@ -10,35 +10,44 @@ IndexedDB as a browser-dependent fallback; Canvokeep refuses the volatile
 in-memory fallback. Attachments use IndexedDB, and preferences use local
 storage. Imported ZIP files are read by the browser and are not uploaded.
 
-## Web offline support
+## GitHub Pages deployment
 
-Create a deployment-ready web build from the repository root with its runtime
-resources included locally and with content-hashed assets:
+The production site is hosted at
+[https://onmatics.github.io/CanvoKeep/](https://onmatics.github.io/CanvoKeep/).
+The GitHub Actions workflow deploys pushes to `main`; manual runs must also use
+`main`. In the repository's **Settings → Pages**, set the build and deployment
+source to **GitHub Actions**.
 
-```sh
-dart run tool/build_web.dart
-```
-
-The command runs `flutter build web --release --no-web-resources-cdn --web-content-hash`,
-then generates `build/web/precache_manifest.json` from the files in that
-successful build. Use this wrapper rather than running
-`flutter build web` directly when preparing a deployment, so the custom service
-worker always has its manifest. To deploy under a subpath, pass Flutter's
-`--base-href` option through the wrapper, for example:
+The workflow builds for the repository subpath and publishes only `build/web`:
 
 ```sh
-dart run tool/build_web.dart --base-href=/canvokeep/
+dart run tool/build_web.dart --base-href=/CanvoKeep/
 ```
 
-Deploy the contents of `build/web`. The generated manifest contains URL-safe
-paths relative to the app scope and supplies the static build assets to the
-service worker, including Flutter's renderer resources. The worker keeps each
-new shell in a separate cache until it is complete; an available update waits
-for the user to select **Reload to update**. A first online visit must finish
-loading and caching before offline startup is available. Service workers
-require HTTPS, except on localhost. This release's static shell is about 46
-MiB; the browser downloads it once per app version before offline startup is
-ready.
+For local checks, run the focused manifest-generator and base-path routing
+tests, then confirm that `build/web/precache_manifest.json` was generated:
+
+```sh
+flutter test test/tool/build_web_test.dart
+flutter test test/app/web_initial_location_test.dart
+```
+
+The build wrapper runs Flutter's release web build with local runtime resources
+and content-hashed assets, then generates
+`build/web/precache_manifest.json`. Use the wrapper rather than invoking
+`flutter build web` directly so the custom service worker always has its
+manifest. The workflow adds a `404.html` copy of the app shell so GitHub Pages
+can serve the Flutter app for direct path-based routes; GitHub Pages still
+returns an HTTP 404 status for those fallback responses.
+
+The generated manifest contains URL-safe paths relative to the app scope and
+supplies the static build assets to the service worker, including Flutter's
+renderer resources. The worker keeps each new shell in a separate cache until
+it is complete; an available update waits for the user to select **Reload to
+update**. A first online visit must finish loading and caching before offline
+startup is available. Service workers require HTTPS, except on localhost. This
+release's static shell is about 46 MiB; the browser downloads it once per app
+version before offline startup is ready.
 
 The browser is still responsible for local-storage quotas and eviction.
 Canvokeep requests persistent browser storage where supported, but a browser
