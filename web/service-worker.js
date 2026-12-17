@@ -9,6 +9,7 @@ const CORE_ASSETS = [
   'version.json',
   'drift_worker.js',
   'sqlite3.wasm',
+  'icons/apple-touch-icon.png',
   'icons/Icon-192.png',
   'icons/Icon-512.png',
   'icons/Icon-maskable-192.png',

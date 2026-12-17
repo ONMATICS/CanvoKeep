@@ -194,7 +194,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       children: <Widget>[
         const SizedBox(height: 24),
         Image.asset(
-          'assets/branding/canvokeep_logo.png',
+          'assets/branding/canvokeep_symbol.png',
           width: 56,
           height: 56,
         ),

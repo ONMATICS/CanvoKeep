@@ -78,7 +78,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/branding/canvokeep_logo.png
+    - assets/branding/
     - assets/whatsapp_emoji/
     - assets/chat_wallpapers/
 
