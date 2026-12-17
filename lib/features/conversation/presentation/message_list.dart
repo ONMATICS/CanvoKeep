@@ -77,6 +77,7 @@ class MessageListView extends StatefulWidget {
     super.key,
     required this.view,
     required this.ownerSender,
+    this.isGroupConversation = false,
     required this.onLoadOlder,
     required this.onLoadNewer,
     required this.onTopVisible,
@@ -86,6 +87,7 @@ class MessageListView extends StatefulWidget {
 
   final ConversationView view;
   final String? ownerSender;
+  final bool isGroupConversation;
   final VoidCallback onLoadOlder;
   final VoidCallback onLoadNewer;
   final ValueChanged<int> onTopVisible;
@@ -168,6 +170,7 @@ class _MessageListViewState extends State<MessageListView> {
       child: MessageRowTile(
         row: row,
         ownerSender: widget.ownerSender,
+        isGroupConversation: widget.isGroupConversation,
         isNewest: index == view.rows.length - 1 && !view.hasNewer,
         isOldest: index == 0 && !view.hasOlder,
         highlighted: row.message.id == widget.highlightId,

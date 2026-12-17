@@ -16,6 +16,7 @@ void main() {
       File('${root.path}/index.html').writeAsStringSync('<html></html>');
       File('${root.path}/service-worker.js').writeAsStringSync('worker');
       File('${root.path}/precache_manifest.json').writeAsStringSync('stale');
+      File('${root.path}/.last_build_id').writeAsStringSync('build');
       File('${root.path}/main.dart.js').writeAsStringSync('app');
       File('${root.path}/sqlite3.wasm').writeAsBytesSync([0]);
       File('${root.path}/assets/font file.otf')
@@ -42,6 +43,7 @@ void main() {
       );
       expect(entries, isNot(contains('precache_manifest.json')));
       expect(entries, isNot(contains('service-worker.js')));
+      expect(entries, isNot(contains('.last_build_id')));
       expect(entries.every((path) => !p.isAbsolute(path)), isTrue);
       expect(entries.every((path) => !path.contains(r'\')), isTrue);
     },

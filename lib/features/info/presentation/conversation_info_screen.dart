@@ -139,6 +139,20 @@ class ConversationInfoScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              SwitchListTile.adaptive(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: const Text('Group conversation'),
+                subtitle: const Text(
+                  'Show participant names above incoming messages.',
+                ),
+                value: d.isGroup,
+                onChanged: (value) async {
+                  await ref
+                      .read(conversationDetailsRepositoryProvider)
+                      .setIsGroup(conversationId, value);
+                  ref.invalidate(conversationDetailsProvider(conversationId));
+                },
+              ),
               const _SectionTitle('Messages'),
               _InfoRow('Total', formatCount(d.messageCount)),
               if (d.firstMessageAt != null)

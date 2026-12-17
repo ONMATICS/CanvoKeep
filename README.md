@@ -59,6 +59,23 @@ archives. Service-worker caches can also be removed by the browser.
 When Drift has to use its less-safe IndexedDB database mode, simultaneous app
 tabs may race; avoid opening multiple Canvokeep tabs while using the archive.
 
+## Platform installation banners
+
+The mobile Web app shows a Safari Add to Home Screen instruction on iOS. Android
+shows an APK action only after a direct GitHub Release asset URL is configured
+with `--dart-define=CANVOKEEP_ANDROID_APK_URL=<direct-asset-url>`. No Android
+release asset currently exists, so leave this value unset until a signed APK
+has been uploaded. Android's package installer performs the installation after
+the download; the website cannot silently install an APK.
+
+The Android application ID is currently `com.example.chat_archive` and the
+version is `1.0.0+1`. The release build uses an upload key only when
+`android/key.properties` supplies `storeFile`, `storePassword`, `keyAlias`, and
+`keyPassword`; otherwise it is unsigned. Keep the keystore and properties file
+out of source control, and retain the same signing key for future updates to
+this application ID. The existing debug signing key is not suitable for
+distribution.
+
 On iPhone, add the site from Safari using **Share → Add to Home Screen**. Offline
 startup depends on the first successful online load and completed cache setup.
 Safari and installed web apps can restrict media playback until a user gesture;
@@ -66,6 +83,11 @@ file selection uses the browser's document picker and may vary by iOS version.
 These behaviors require testing on the target iPhone and are not equivalent to
 Android Chrome. Installability also requires serving the app over HTTPS on the
 intended origin.
+
+WhatsApp text exports do not provide a reliable explicit group/private flag.
+Canvokeep therefore defaults imported chats to private and uses the
+**Group conversation** switch in Chat info to enable participant names for
+group chats. It does not infer chat type from the number or names of senders.
 
 Storage policy references: [WebKit storage policy](https://webkit.org/blog/14403/updates-to-storage-policy/)
 and [MDN storage quotas and eviction](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria).

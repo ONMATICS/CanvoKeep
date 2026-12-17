@@ -110,6 +110,25 @@ void main() {
   });
 
   test(
+    'group conversation metadata persists alongside appearance and owner',
+    () async {
+      final details = ConversationDetailsRepository(env.db);
+      expect((await details.load(chat))!.isGroup, isFalse);
+
+      await details.setOwner(chat, 'Sam');
+      await details.setIsGroup(chat, true);
+      await repository.save(
+        chat,
+        const ConversationAppearance(backgroundId: 'sage'),
+      );
+
+      expect((await details.load(chat))!.isGroup, isTrue);
+      expect((await details.load(chat))!.ownerSender, 'Sam');
+      expect((await repository.load(chat)).backgroundId, 'sage');
+    },
+  );
+
+  test(
     'unknown palette ids and corrupt JSON fall back to the default',
     () async {
       await (env.db.update(

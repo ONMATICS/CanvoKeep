@@ -19,6 +19,7 @@ class MessageBubble extends StatelessWidget {
     required this.row,
     required this.isOwn,
     required this.maxWidth,
+    this.showSenderName = false,
     this.highlighted = false,
     this.bookmarked = false,
     this.onLongPress,
@@ -28,6 +29,7 @@ class MessageBubble extends StatelessWidget {
   final MessageRow row;
   final bool isOwn;
   final double maxWidth;
+  final bool showSenderName;
   final bool highlighted;
   final bool bookmarked;
   final VoidCallback? onLongPress;
@@ -46,7 +48,11 @@ class MessageBubble extends StatelessWidget {
     final isDeleted = message.kind == MessageKind.deleted;
     final sender = message.sender;
     final showSender =
-        row.startsGroup && !isOwn && sender != null && sender.isNotEmpty;
+        showSenderName &&
+        row.startsGroup &&
+        !isOwn &&
+        sender != null &&
+        sender.isNotEmpty;
 
     final baseColor =
         visuals?.background ??

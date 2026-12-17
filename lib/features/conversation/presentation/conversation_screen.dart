@@ -292,6 +292,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen>
                           key: ValueKey(data.generation),
                           view: data,
                           ownerSender: owner,
+                          isGroupConversation: details?.isGroup ?? false,
                           highlightId: _highlightId,
                           onLoadOlder: controller.loadOlder,
                           onLoadNewer: controller.loadNewer,

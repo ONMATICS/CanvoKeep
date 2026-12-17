@@ -47,7 +47,8 @@ Future<int> generatePrecacheManifest(Directory buildDirectory) async {
     final segments = p.split(p.relative(entity.path, from: root.path));
     final relativePath = segments.join('/');
     if (relativePath == 'precache_manifest.json' ||
-        relativePath == 'service-worker.js') {
+        relativePath == 'service-worker.js' ||
+        relativePath == '.last_build_id') {
       continue;
     }
     paths.add(segments.map(Uri.encodeComponent).join('/'));

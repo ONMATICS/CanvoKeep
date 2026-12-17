@@ -5,6 +5,7 @@ const CORE_ASSETS = [
   'favicon.png',
   'flutter_bootstrap.js',
   'flutter.js',
+  'offline-support.js',
   'version.json',
   'drift_worker.js',
   'sqlite3.wasm',
@@ -69,6 +70,7 @@ function manifestPaths(manifest) {
     !isUnnecessaryAsset(path) &&
     path !== 'precache_manifest.json' &&
     path !== 'service-worker.js' &&
+    path !== '.last_build_id' &&
     !/^(?:[a-z]+:)?\/\//i.test(path) &&
     !path.startsWith('/') &&
     !path.includes('\\') &&

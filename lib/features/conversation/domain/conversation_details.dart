@@ -18,6 +18,7 @@ class ConversationDetails {
     this.firstMessageAt,
     this.lastMessageAt,
     this.ownerSender,
+    this.isGroup = false,
   });
 
   final int id;
@@ -31,4 +32,5 @@ class ConversationDetails {
   final int missingMedia;
   final int omittedMedia;
   final String? ownerSender;
+  final bool isGroup;
 }

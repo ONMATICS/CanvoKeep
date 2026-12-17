@@ -6,6 +6,7 @@ import '../core/theme/app_theme.dart';
 import '../features/settings/application/settings_providers.dart';
 import '../features/settings/domain/app_settings.dart';
 import 'app_lock_gate.dart';
+import 'platform_install_banner.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -51,7 +52,14 @@ class SharedApp extends ConsumerWidget {
         themeMode: settings.themeMode,
         routerConfig: ref.watch(routerProvider),
         builder: (context, child) => AppLockGate(
-          child: ResponsiveFrame(child: child ?? const SizedBox.shrink()),
+          child: Column(
+            children: [
+              const PlatformInstallBanner(),
+              Expanded(
+                child: ResponsiveFrame(child: child ?? const SizedBox.shrink()),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -62,7 +70,14 @@ class SharedApp extends ConsumerWidget {
     theme: AppTheme.light(seedColor: accentById(settings.accentId).seed),
     darkTheme: AppTheme.dark(seedColor: accentById(settings.accentId).seed),
     themeMode: settings.themeMode,
-    home: AppLockGate(child: ResponsiveFrame(child: home)),
+    home: AppLockGate(
+      child: Column(
+        children: [
+          const PlatformInstallBanner(),
+          Expanded(child: ResponsiveFrame(child: home)),
+        ],
+      ),
+    ),
   );
 }
 

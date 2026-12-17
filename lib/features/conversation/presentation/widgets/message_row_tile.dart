@@ -20,6 +20,7 @@ class MessageRowTile extends ConsumerWidget {
     required this.ownerSender,
     required this.isNewest,
     required this.isOldest,
+    this.isGroupConversation = false,
     this.highlighted = false,
   });
 
@@ -27,6 +28,7 @@ class MessageRowTile extends ConsumerWidget {
   final String? ownerSender;
   final bool isNewest;
   final bool isOldest;
+  final bool isGroupConversation;
   final bool highlighted;
 
   @override
@@ -65,6 +67,7 @@ class MessageRowTile extends ConsumerWidget {
                     row: row,
                     isOwn: isOwn,
                     maxWidth: maxWidth,
+                    showSenderName: isGroupConversation,
                     highlighted: highlighted,
                     bookmarked: bookmarked,
                     visuals: visuals,

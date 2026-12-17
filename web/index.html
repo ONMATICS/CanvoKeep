@@ -58,7 +58,7 @@
       display: none;
     }
 
-    #pwa-update {
+    #pwa-update, #pwa-retry {
       margin-left: 12px;
       border: 0;
       border-radius: 4px;
@@ -74,165 +74,9 @@
   <div id="pwa-status" role="status" aria-live="polite" hidden>
     <span id="pwa-status-message"></span>
     <button id="pwa-update" type="button" hidden>Reload to update</button>
+    <button id="pwa-retry" type="button" hidden>Try again</button>
   </div>
-  <script>
-    (() => {
-      const status = document.getElementById('pwa-status');
-      const message = document.getElementById('pwa-status-message');
-      const updateButton = document.getElementById('pwa-update');
-      let registration;
-      let hadController = Boolean(navigator.serviceWorker && navigator.serviceWorker.controller);
-      let refreshing = false;
-      let updateReady = false;
-      let offlineSetupPending = false;
-      let offlineSetupFailed = false;
-      const observedWorkers = new WeakSet();
-
-      const renderStatus = () => {
-        if (updateReady) {
-          message.textContent = 'A Canvokeep update is ready.';
-          updateButton.hidden = false;
-          status.hidden = false;
-        } else if (!navigator.onLine) {
-          message.textContent = 'You’re offline. Canvokeep can open data retained in this browser.';
-          updateButton.hidden = true;
-          status.hidden = false;
-        } else if (offlineSetupFailed) {
-          message.textContent = 'Offline support could not be set up. Stay online while Canvokeep is in use.';
-          updateButton.hidden = true;
-          status.hidden = false;
-        } else if (offlineSetupPending) {
-          message.textContent = 'Preparing Canvokeep for offline use. Keep this page open until setup finishes.';
-          updateButton.hidden = true;
-          status.hidden = false;
-        } else {
-          status.hidden = true;
-        }
-      };
-
-      window.addEventListener('online', renderStatus);
-      window.addEventListener('offline', renderStatus);
-      updateButton.addEventListener('click', () => {
-        if (registration && registration.waiting) {
-          updateButton.disabled = true;
-          registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-        }
-      });
-
-      if (!('serviceWorker' in navigator)) {
-        console.warn('Canvokeep offline support requires a browser with service worker support.');
-        offlineSetupFailed = true;
-        renderStatus();
-        return;
-      }
-
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (hadController && !refreshing) {
-          refreshing = true;
-          window.location.reload();
-        }
-        hadController = true;
-      });
-
-      const showUpdateWhenInstalled = (workerRegistration) => {
-        registration = workerRegistration;
-        if (workerRegistration.waiting && workerRegistration.active) {
-          updateReady = true;
-          renderStatus();
-        }
-        const observeInstallingWorker = () => {
-          const worker = workerRegistration.installing;
-          if (!worker || observedWorkers.has(worker)) return;
-          observedWorkers.add(worker);
-          worker.addEventListener('statechange', () => {
-            if (worker.state === 'installed' &&
-                workerRegistration.active &&
-                workerRegistration.active !== worker) {
-              updateReady = true;
-              renderStatus();
-            } else if (worker.state === 'redundant' && !workerRegistration.active) {
-              offlineSetupPending = false;
-              offlineSetupFailed = true;
-              renderStatus();
-            }
-          });
-        };
-        observeInstallingWorker();
-        workerRegistration.addEventListener('updatefound', () => {
-          observeInstallingWorker();
-        });
-      };
-
-      const registerPwaWorker = async () => {
-        if (!navigator.onLine && navigator.serviceWorker.controller) {
-          const workerRegistration = await navigator.serviceWorker.getRegistration();
-          if (workerRegistration) showUpdateWhenInstalled(workerRegistration);
-          return;
-        }
-
-        const manifestResponse = await fetch(
-          new URL('precache_manifest.json', document.baseURI),
-          { cache: 'no-cache' }
-        );
-        if (!manifestResponse.ok) {
-          throw new Error(`Could not load precache manifest (${manifestResponse.status}).`);
-        }
-        const manifestText = await manifestResponse.text();
-        const digest = await crypto.subtle.digest(
-          'SHA-256',
-          new TextEncoder().encode(manifestText)
-        );
-        const buildVersion = Array.from(new Uint8Array(digest))
-          .map((byte) => byte.toString(16).padStart(2, '0'))
-          .join('');
-        const serviceWorkerUrl = new URL('service-worker.js', document.baseURI);
-        serviceWorkerUrl.searchParams.set('build', buildVersion);
-        const workerRegistration = await navigator.serviceWorker.register(
-          serviceWorkerUrl,
-          {
-            scope: new URL('./', document.baseURI).pathname,
-            updateViaCache: 'none'
-          }
-        );
-        showUpdateWhenInstalled(workerRegistration);
-        if (!navigator.serviceWorker.controller) {
-          offlineSetupPending = true;
-          renderStatus();
-        }
-        navigator.serviceWorker.ready.then(() => {
-          offlineSetupPending = false;
-          renderStatus();
-        });
-        workerRegistration.update().catch((error) => {
-          console.warn('Could not check for a Canvokeep update.', error);
-        });
-      };
-
-      registerPwaWorker().catch((error) => {
-        console.error('Could not register Canvokeep offline support.', error);
-        offlineSetupFailed = !navigator.serviceWorker.controller;
-        renderStatus();
-      });
-
-      if (navigator.storage && typeof navigator.storage.persist === 'function') {
-        Promise.resolve().then(async () => {
-          if (typeof navigator.storage.persisted === 'function' &&
-              await navigator.storage.persisted()) {
-            return true;
-          }
-          return navigator.storage.persist();
-        }).then((persisted) => {
-          if (!persisted) {
-            console.info('Browser storage is not marked persistent; the browser may still evict local data.');
-          }
-        }).catch((error) => {
-          console.warn('Could not request persistent browser storage.', error);
-        });
-      }
-
-      renderStatus();
-    })();
-  </script>
+  <script src="offline-support.js"></script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
